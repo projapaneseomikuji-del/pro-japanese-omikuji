@@ -110,8 +110,134 @@
     wish.className = "closing-wish";
     wish.textContent = "良い一年になりますように · Пусть год будет благополучным";
     result.append(top, main, heading, list, wish);
+
+    let shareButton = document.getElementById("shareFortune");
+    if (!shareButton) {
+      shareButton = document.createElement("button");
+      shareButton.id = "shareFortune";
+      shareButton.className = "share-button";
+      shareButton.type = "button";
+      shareButton.textContent = "↗  Поделиться предсказанием";
+      shareButton.addEventListener("click", async () => {
+        if (shareButton.disabled) return;
+        shareButton.disabled = true;
+        shareButton.textContent = "Готовим карточку…";
+        try {
+          const blob = await createShareCard(fortune);
+          const file = new File([blob], "pro-japanese-omikuji.png", { type: "image/png" });
+          if (navigator.canShare?.({ files: [file] }) && navigator.share) {
+            await navigator.share({
+              files: [file],
+              title: "Моё омикудзи · PRO японский",
+              text: "Моё японское предсказание на удачу 🎋"
+            });
+          } else {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "pro-japanese-omikuji.png";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(url);
+            shareButton.textContent = "Карточка сохранена";
+          }
+        } catch (error) {
+          if (error.name !== "AbortError") {
+            note.textContent = "Не удалось создать карточку. Попробуйте ещё раз.";
+          }
+        } finally {
+          shareButton.disabled = false;
+          if (shareButton.textContent !== "Карточка сохранена") {
+            shareButton.textContent = "↗  Поделиться предсказанием";
+          }
+        }
+      });
+    }
+    result.append(shareButton);
     result.hidden = false;
     result.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  async function createShareCard(fortune) {
+    if (document.fonts?.ready) await document.fonts.ready;
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 1350;
+    const ctx = canvas.getContext("2d");
+    const paper = ctx.createLinearGradient(0, 0, 1080, 1350);
+    paper.addColorStop(0, "#fbf1e3");
+    paper.addColorStop(1, "#ead5b9");
+    ctx.fillStyle = paper;
+    ctx.fillRect(0, 0, 1080, 1350);
+
+    ctx.strokeStyle = "#b98a4d";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(42, 42, 996, 1266);
+    ctx.strokeStyle = "#d0ad7c";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(58, 58, 964, 1234);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#6f432b";
+    ctx.font = "500  thirtypx Arial";
+    ctx.font = "500 30px Arial";
+    ctx.fillText("PRO  ЯПОНСКИЙ", 540, 130);
+    ctx.fillStyle = "#a92218";
+    ctx.font = '52px "Noto Serif JP", serif';
+    ctx.fillText("御神籤 · おみくじ", 540, 230);
+
+    ctx.fillStyle = "#a92218";
+    ctx.font = 'bold 178px "Noto Serif JP", serif';
+    ctx.fillText(fortune.grade, 540, 485);
+
+    ctx.fillStyle = "#452315";
+    ctx.font = '600 58px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText(fortune.title, 540, 585);
+
+    ctx.strokeStyle = "#c8a77a";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(190, 660);
+    ctx.lineTo(890, 660);
+    ctx.stroke();
+
+    ctx.fillStyle = "#452315";
+    ctx.font = '42px "Noto Serif JP", serif';
+    drawWrappedText(ctx, fortune.ja, 540, 760, 760, 68, 3);
+
+    ctx.fillStyle = "#624532";
+    ctx.font = '40px "Cormorant Garamond", Georgia, serif';
+    drawWrappedText(ctx, fortune.ru, 540, 970, 760, 64, 4);
+
+    ctx.fillStyle = "#a92218";
+    ctx.font = '42px "Noto Serif JP", serif';
+    ctx.fillText("⛩", 540, 1175);
+    ctx.fillStyle = "#946d42";
+    ctx.font = "italic 28px Georgia, serif";
+    ctx.fillText("良い一年になりますように", 540, 1230);
+
+    return new Promise((resolve, reject) => {
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Canvas export failed")), "image/png");
+    });
+  }
+
+  function drawWrappedText(ctx, text, centerX, startY, maxWidth, lineHeight, maxLines) {
+    const chars = Array.from(String(text || ""));
+    const lines = [];
+    let line = "";
+    for (const char of chars) {
+      const candidate = line + char;
+      if (ctx.measureText(candidate).width > maxWidth && line) {
+        lines.push(line);
+        line = char;
+      } else {
+        line = candidate;
+      }
+    }
+    if (line) lines.push(line);
+    const visible = lines.slice(0, maxLines);
+    visible.forEach((item, index) => ctx.fillText(item, centerX, startY + index * lineHeight, maxWidth));
   }
 
   button.addEventListener("click", () => {
