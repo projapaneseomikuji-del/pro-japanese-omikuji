@@ -53,3 +53,24 @@ body {
 @keyframes lift { 0%,100%{transform:perspective(450px) rotateX(-2deg) translateY(0)} 45%{transform:perspective(450px) rotateX(-2deg) translateY(-18px) rotate(-2deg)} 70%{transform:perspective(450px) rotateX(-2deg) translateY(4px) rotate(1deg)} }
 @media (max-height:700px) { .hero{margin-top:20px}.box-scene{min-height:180px}.fortune-box{height:155px}.instruction{margin-top:8px} }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important} }
+
+.fortune-result { width:100%; max-width:470px; margin:24px 0 18px; padding:24px 19px; background:rgba(255,249,237,.78); border:1px solid #c9a777; box-shadow:0 10px 28px #6a3a2020; animation: reveal .7s ease both; }
+.fortune-result[hidden] { display:none; }
+.result-top { text-align:center; padding-bottom:20px; border-bottom:1px solid #c8a77a; }
+.result-eyebrow { margin:0 0 12px; color:#9c6d3f; font-size:13px; letter-spacing:.16em; }
+.result-grade { color:var(--red); font-family:"Noto Serif JP",serif; font-size:clamp(68px,18vw,92px); line-height:1.15; }
+.result-top h2 { margin:4px 0 0; font-size:27px; font-weight:500; }
+.result-main { padding:20px 2px; text-align:center; }
+.fortune-ja { font-family:"Noto Serif JP",serif; font-size:18px; line-height:1.9; margin:0 0 12px; }
+.fortune-ru { font-size:19px; line-height:1.5; margin:0; }
+.categories-heading { text-align:center; font-family:"Noto Serif JP",serif; font-size:19px; font-weight:500; margin:8px 0 15px; color:#8e2a20; }
+.category-list { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.category-item { padding:13px 11px; border:1px solid #ddc8a8; background:#fbf3e7; min-width:0; }
+.category-name { display:flex; align-items:baseline; gap:8px; border-bottom:1px solid #e1ceb1; padding-bottom:7px; }
+.category-name strong { color:var(--red); font-family:"Noto Serif JP",serif; font-size:22px; }
+.category-name span { font-size:14px; color:#74513b; }
+.category-ja { font-family:"Noto Serif JP",serif; font-size:14px; line-height:1.65; margin:9px 0 5px; }
+.category-ru { font-size:15px; line-height:1.4; margin:0; color:#624532; }
+.closing-wish { text-align:center; margin:22px 0 0; color:#946d42; font-style:italic; line-height:1.5; font-size:15px; }
+@keyframes reveal { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:translateY(0); } }
+@media(max-width:360px) { .category-list { grid-template-columns:1fr; } }
