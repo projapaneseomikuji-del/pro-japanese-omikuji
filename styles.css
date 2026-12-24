@@ -39,7 +39,7 @@ body {
 .fortune-box:before { content:""; position:absolute; top:-13px; left:-5px; right:-5px; height:18px; border-radius:4px; background:linear-gradient(#d2a16a,#89502d); border:1px solid #704126; }
 .cord { position:absolute; left:-3px; right:-3px; top:19px; height:9px; background:linear-gradient(#d52c20,#8d160f); box-shadow:0 2px 3px #3b170f88; }
 .cord-knot { position:absolute; top:3px; left:50%; transform:translateX(-50%); color:#c52b20; font-size:44px; text-shadow:0 1px 1px #f2bd81; }
-.box-label { position:absolute; top:43%; left:50%; transform:translate(-50%,-50%); writing-mode:vertical-rl; font-family:"Noto Serif JP",serif; font-size:28px; letter-spacing:.15em; padding:10px 8px; border:3px double #5e2b1b; background:#e8cba5; box-shadow:0 2px 7px #3e201b66; }
+.box-label { position:absolute; top:43%; left:50%; transform:translate(-50%,-50%); writing-mode:horizontal-tb; white-space:nowrap; font-family:"Noto Serif JP",serif; font-size:28px; letter-spacing:.15em; padding:10px 8px; border:3px double #5e2b1b; background:#e8cba5; box-shadow:0 2px 7px #3e201b66; }
 .snow { position:absolute; width:8px; height:8px; border-radius:50%; background:#fff8ed; box-shadow:0 0 9px #fff; opacity:.8; }
 .snow-one { left:15%; top:28%; }.snow-two { right:16%; bottom:22%; width:5px;height:5px; }
 .draw-button { width:100%; max-width:410px; min-height:64px; border:2px solid #e9bd78; outline:1px solid #9a2118; outline-offset:-7px; border-radius:999px; background:linear-gradient(180deg,#bd3025,#941b15); color:#fff0d9; display:flex; align-items:center; justify-content:center; gap:15px; padding:12px 22px; font:600 clamp(19px,5vw,25px) "Cormorant Garamond",serif; box-shadow:0 8px 18px #7d281f35, inset 0 1px #f6c68b; cursor:pointer; transition:transform .2s,filter .2s; }
@@ -155,3 +155,16 @@ body {
   cursor: pointer;
 }
 .music-toggle:active { background: #f2dfc5; }
+
+/* Keep all Japanese text in the fortune card horizontal. */
+.fortune-result,
+.fortune-result * {
+  writing-mode: horizontal-tb;
+  text-orientation: mixed;
+}
+.category-name,
+.category-name strong,
+.category-name span,
+.category-ja {
+  white-space: normal;
+}
