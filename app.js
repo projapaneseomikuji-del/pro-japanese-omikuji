@@ -13,6 +13,27 @@
   const page = document.querySelector(".page");
   let busy = false;
 
+  function playTempleBell() {
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      const audio = new AudioContext();
+      const now = audio.currentTime;
+      [660, 990, 1320].forEach((frequency, index) => {
+        const oscillator = audio.createOscillator();
+        const gain = audio.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(frequency, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(index === 0 ? 0.075 : 0.025, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.7 - index * 0.18);
+        oscillator.connect(gain); gain.connect(audio.destination);
+        oscillator.start(now); oscillator.stop(now + 1.8);
+      });
+      window.setTimeout(() => audio.close().catch(() => {}), 2200);
+    } catch (_) {}
+  }
+
   const telegramUserId = tg?.initDataUnsafe?.user?.id;
   const isTelegram = Boolean(telegramUserId && tg?.initData);
   const storageKey = "proJapaneseOmikuji:" + (telegramUserId || "browser");
@@ -155,6 +176,34 @@
       });
     }
     result.append(shareButton);
+
+    let ritualActions = document.getElementById("fortuneRitualActions");
+    if (!ritualActions) {
+      ritualActions = document.createElement("div");
+      ritualActions.id = "fortuneRitualActions";
+      ritualActions.className = "ritual-actions";
+      const prompt = document.createElement("p");
+      prompt.className = "ritual-prompt";
+      prompt.textContent = "Что сделать с предсказанием?";
+      const choices = document.createElement("div");
+      choices.className = "ritual-choices";
+      const keep = document.createElement("button");
+      keep.type = "button"; keep.className = "ritual-choice"; keep.textContent = "Оставить себе";
+      const tie = document.createElement("button");
+      tie.type = "button"; tie.className = "ritual-choice ritual-choice-secondary"; tie.textContent = "Привязать к дереву";
+      const explanation = document.createElement("details");
+      explanation.className = "ritual-help";
+      const summary = document.createElement("summary"); summary.textContent = "Зачем привязывать?";
+      const helpText = document.createElement("p");
+      helpText.textContent = "В японских святилищах омикудзи часто привязывают к специальным стойкам или ветвям. Так символически оставляют неудачное предсказание позади и обращаются за поддержкой к божеству. Это не обязательное правило: хорошее предсказание вполне можно забрать с собой.";
+      explanation.append(summary, helpText);
+      const status = document.createElement("p"); status.className = "ritual-status"; status.setAttribute("aria-live", "polite");
+      keep.addEventListener("click", () => { status.textContent = "Предсказание остаётся с вами. Пусть оно принесёт удачу!"; keep.classList.add("is-selected"); tie.classList.remove("is-selected"); });
+      tie.addEventListener("click", () => { status.textContent = "Пусть всё плохое останется позади, а впереди будет больше удачи."; tie.classList.add("is-selected"); keep.classList.remove("is-selected"); });
+      choices.append(keep, tie);
+      ritualActions.append(prompt, choices, explanation, status);
+    }
+    result.append(ritualActions);
     result.hidden = false;
     result.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -246,6 +295,7 @@
     page.classList.add("is-drawing");
     note.textContent = "Ваше омикудзи готовится…";
     if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
+    playTempleBell();
 
     window.setTimeout(async () => {
       page.classList.remove("is-drawing");
