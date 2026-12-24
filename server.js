@@ -106,10 +106,13 @@ app.post("/telegram/webhook", async (req, res) => {
           chat_id: message.chat.id,
           text: "Омикудзи PRO японский — откройте приложение, чтобы получить своё предсказание.",
           reply_markup: {
-            inline_keyboard: [[{
+            keyboard: [[{
               text: "🎋 Вытянуть омикудзи",
               web_app: { url: WEB_APP_URL }
-            }]]
+            }]],
+            resize_keyboard: true,
+            is_persistent: true,
+            input_field_placeholder: "Откройте омикудзи"
           }
         })
       });
