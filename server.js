@@ -107,7 +107,7 @@ app.post("/telegram/webhook", async (req, res) => {
           text: "Омикудзи PRO японский — откройте приложение, чтобы получить своё предсказание.",
           reply_markup: {
             inline_keyboard: [[{
-              text: "Открыть омикудзи",
+              text: "🎋 Вытянуть омикудзи",
               web_app: { url: WEB_APP_URL }
             }]]
           }
