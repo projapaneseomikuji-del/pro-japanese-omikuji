@@ -65,9 +65,9 @@ body {
   position:absolute;
   z-index:3;
   left:50%;
-  bottom:54px;
+  bottom:0;
   width:clamp(42px,25%,58px);
-  height:150px;
+  height:125px;
   padding:13px 7px 18px;
   display:flex;
   align-items:center;
@@ -82,6 +82,7 @@ body {
   letter-spacing:.18em;
   writing-mode:vertical-rl;
   opacity:0;
+  visibility:hidden;
   transform:translate(-50%,72px) rotate(-1deg);
   transform-origin:top center;
   pointer-events:none;
@@ -96,12 +97,12 @@ body {
   76% { transform:perspective(450px) rotateX(-2deg) translateY(-2px); }
 }
 @keyframes slip-emerge {
-  0%,12% { opacity:0; transform:translate(-50%,72px) rotate(-1deg); }
-  22% { opacity:1; transform:translate(-50%,55px) rotate(-1deg); }
+  0%,12% { opacity:0; visibility:hidden; transform:translate(-50%,72px) rotate(-1deg); }
+  22% { opacity:1; visibility:visible; transform:translate(-50%,55px) rotate(-1deg); }
   48% { opacity:1; transform:translate(-50%,12px) rotate(.5deg); }
   70% { opacity:1; transform:translate(-50%,-45px) rotate(-.4deg); }
   86% { opacity:1; transform:translate(-50%,-67px) rotate(0); }
-  100% { opacity:0; transform:translate(-50%,-76px) rotate(0); }
+  100% { opacity:0; visibility:hidden; transform:translate(-50%,-76px) rotate(0); }
 }
 @media (max-height:700px) { .hero{margin-top:20px}.box-scene{min-height:180px}.fortune-box{height:155px}.instruction{margin-top:8px} }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important} }
