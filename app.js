@@ -35,91 +35,76 @@
   }
 
 
-  // Тихая фоновая мелодия: синтезированные тембры сякухати и кото.
-  let musicContext = null;
-  let musicTimer = null;
-  let musicEnabled = true;
-  let musicStep = 0;
-  const musicNotes = [523.25, 587.33, 698.46, 783.99, 698.46, 587.33, 523.25, 392.00,
-    440.00, 523.25, 587.33, 698.46, 587.33, 523.25, 440.00, 392.00];
-  let musicButton;
+  // Короткая храмовая музыкальная тема звучит только во время открытия омикудзи.
+  let openingAudio = null;
+  let openingAudioStopTimer = null;
 
-  function playSoftNote(frequency, startAt, duration, kind) {
-    if (!musicContext || musicContext.state !== "running") return;
-    const osc = musicContext.createOscillator();
-    const gain = musicContext.createGain();
-    const filter = musicContext.createBiquadFilter();
-    osc.type = kind === "koto" ? "triangle" : "sine";
-    osc.frequency.setValueAtTime(frequency, startAt);
-    if (kind === "flute") {
-      osc.frequency.setValueAtTime(frequency * 0.985, startAt + 0.18);
-      filter.type = "lowpass"; filter.frequency.value = 1500;
-      gain.gain.setValueAtTime(0.0001, startAt);
-      gain.gain.linearRampToValueAtTime(0.012, startAt + 0.22);
-      gain.gain.setTargetAtTime(0.0001, startAt + duration * 0.45, duration * 0.5);
-    } else {
-      filter.type = "lowpass"; filter.frequency.value = 2600;
-      gain.gain.setValueAtTime(0.0001, startAt);
-      gain.gain.linearRampToValueAtTime(0.018, startAt + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
-    }
-    osc.connect(filter); filter.connect(gain); gain.connect(musicContext.destination);
-    osc.start(startAt); osc.stop(startAt + duration + 0.08);
-  }
-
-  function scheduleMusicPhrase() {
-    if (!musicContext || !musicEnabled || musicContext.state !== "running") return;
-    const start = musicContext.currentTime + 0.08;
-    const phraseLength = 16;
-    for (let i = 0; i < phraseLength; i++) {
-      const t = start + i * 1.65;
-      const note = musicNotes[(musicStep + i) % musicNotes.length];
-      playSoftNote(note, t, 2.35, "flute");
-      if (i % 2 === 0) playSoftNote(note * 0.5, t + 0.38, 1.25, "koto");
-    }
-    musicStep = (musicStep + phraseLength) % musicNotes.length;
-  }
-
-  async function startBackgroundMusic() {
-    if (!musicEnabled) return;
+  async function playOpeningMusic() {
     try {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       if (!AudioContext) return;
-      if (!musicContext) musicContext = new AudioContext();
-      await musicContext.resume();
-      if (musicTimer) return;
-      scheduleMusicPhrase();
-      musicTimer = window.setInterval(scheduleMusicPhrase, 16 * 1650);
-      if (musicButton) {
-        musicButton.textContent = "♫ Музыка включена";
-        musicButton.setAttribute("aria-pressed", "true");
+      if (openingAudio) {
+        try { await openingAudio.close(); } catch (_) {}
+        openingAudio = null;
       }
+      if (openingAudioStopTimer) window.clearTimeout(openingAudioStopTimer);
+
+      const audio = new AudioContext();
+      openingAudio = audio;
+      await audio.resume();
+      const now = audio.currentTime;
+      const master = audio.createGain();
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.linearRampToValueAtTime(0.62, now + 2.5);
+      master.gain.setValueAtTime(0.62, now + 27);
+      master.gain.linearRampToValueAtTime(0.0001, now + 30);
+      master.connect(audio.destination);
+
+      // Пентатоническая последовательность с длинными паузами:
+      // мягкий тембр сякухати и редкие щипковые акценты кото.
+      const notes = [392.00, 440.00, 523.25, 587.33, 523.25, 440.00,
+        392.00, 329.63, 392.00, 440.00, 523.25, 440.00];
+      function addNote(frequency, at, length, type, volume) {
+        const osc = audio.createOscillator();
+        const envelope = audio.createGain();
+        const filter = audio.createBiquadFilter();
+        osc.type = type === "koto" ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(frequency, at);
+        if (type === "flute") {
+          osc.frequency.setValueAtTime(frequency * 0.99, at + 0.35);
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(1050, at);
+          envelope.gain.setValueAtTime(0.0001, at);
+          envelope.gain.linearRampToValueAtTime(volume, at + 0.8);
+          envelope.gain.setTargetAtTime(0.0001, at + length * 0.55, length * 0.42);
+        } else {
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(1800, at);
+          envelope.gain.setValueAtTime(0.0001, at);
+          envelope.gain.linearRampToValueAtTime(volume, at + 0.025);
+          envelope.gain.exponentialRampToValueAtTime(0.0001, at + length);
+        }
+        osc.connect(filter);
+        filter.connect(envelope);
+        envelope.connect(master);
+        osc.start(at);
+        osc.stop(at + length + 0.1);
+      }
+
+      for (let i = 0; i < notes.length; i++) {
+        const at = now + 0.7 + i * 2.35;
+        addNote(notes[i], at, 3.4, "flute", 0.055);
+        if (i === 0 || i === 4 || i === 8) {
+          addNote(notes[i] * 0.5, at + 0.75, 2.2, "koto", 0.025);
+        }
+      }
+
+      openingAudioStopTimer = window.setTimeout(() => {
+        if (openingAudio === audio) openingAudio = null;
+        audio.close().catch(() => {});
+      }, 30500);
     } catch (_) {}
   }
-
-  function stopBackgroundMusic() {
-    musicEnabled = false;
-    if (musicTimer) window.clearInterval(musicTimer);
-    musicTimer = null;
-    if (musicContext && musicContext.state === "running") musicContext.suspend().catch(() => {});
-    if (musicButton) {
-      musicButton.textContent = "♫ Включить музыку";
-      musicButton.setAttribute("aria-pressed", "false");
-    }
-  }
-
-  function toggleBackgroundMusic() {
-    if (musicEnabled) stopBackgroundMusic();
-    else { musicEnabled = true; startBackgroundMusic(); }
-  }
-
-  musicButton = document.createElement("button");
-  musicButton.type = "button";
-  musicButton.className = "music-toggle";
-  musicButton.textContent = "♫ Включить музыку";
-  musicButton.setAttribute("aria-pressed", "false");
-  musicButton.addEventListener("click", toggleBackgroundMusic);
-  note.insertAdjacentElement("afterend", musicButton);
 
   const telegramUserId = tg?.initDataUnsafe?.user?.id;
   const isTelegram = Boolean(telegramUserId && tg?.initData);
