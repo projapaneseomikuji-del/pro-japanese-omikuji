@@ -14,8 +14,9 @@
   let busy = false;
 
   const telegramUserId = tg?.initDataUnsafe?.user?.id;
+  const isTelegram = Boolean(telegramUserId && tg?.initData);
   const storageKey = "proJapaneseOmikuji:" + (telegramUserId || "browser");
-  let savedIndex = readSavedIndex();
+  let savedIndex = isTelegram ? null : readSavedIndex();
 
   function readSavedIndex() {
     try {
@@ -26,6 +27,19 @@
     } catch (_) {
       return null;
     }
+  }
+
+  async function getOrCreateTelegramFortune() {
+    const response = await fetch("/api/fortune", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ initData: tg.initData })
+    });
+    const result = await response.json();
+    if (!response.ok || !Number.isInteger(result.index) || result.index < 0 || result.index >= data.fortunes.length) {
+      throw new Error(result.error || "Не удалось получить предсказание.");
+    }
+    return result.index;
   }
 
   function showFortune(index) {
@@ -103,24 +117,37 @@
   button.addEventListener("click", () => {
     if (busy) return;
     busy = true;
+    button.disabled = true;
     page.classList.add("is-drawing");
     note.textContent = "Ваше омикудзи готовится…";
     if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
 
-    window.setTimeout(() => {
+    window.setTimeout(async () => {
       page.classList.remove("is-drawing");
-      if (savedIndex === null) {
-        savedIndex = Math.floor(Math.random() * data.fortunes.length);
-        try { localStorage.setItem(storageKey, String(savedIndex)); } catch (_) {}
+      try {
+        if (savedIndex === null) {
+          if (isTelegram) {
+            savedIndex = await getOrCreateTelegramFortune();
+          } else {
+            savedIndex = Math.floor(Math.random() * data.fortunes.length);
+            try { localStorage.setItem(storageKey, String(savedIndex)); } catch (_) {}
+          }
+        }
+        showFortune(savedIndex);
+        note.textContent = isTelegram
+          ? "Ваше предсказание сохранено"
+          : "Ваше предсказание сохранено на этом устройстве";
+        button.querySelector("span:nth-child(2)").textContent = "Моё предсказание";
+      } catch (error) {
+        note.textContent = error.message || "Не удалось получить предсказание. Попробуйте ещё раз.";
+      } finally {
+        busy = false;
+        button.disabled = false;
       }
-      showFortune(savedIndex);
-      note.textContent = "Ваше предсказание сохранено на этом устройстве";
-      button.querySelector("span:nth-child(2)").textContent = "Моё предсказание";
-      busy = false;
     }, 1100);
   });
 
-  if (savedIndex !== null) {
+  if (!isTelegram && savedIndex !== null) {
     note.textContent = "У вас уже есть сохранённое предсказание";
     button.querySelector("span:nth-child(2)").textContent = "Открыть моё омикудзи";
   }
