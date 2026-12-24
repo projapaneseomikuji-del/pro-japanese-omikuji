@@ -180,7 +180,6 @@
 
     ctx.textAlign = "center";
     ctx.fillStyle = "#6f432b";
-    ctx.font = "500  thirtypx Arial";
     ctx.font = "500 30px Arial";
     ctx.fillText("PRO  ЯПОНСКИЙ", 540, 130);
     ctx.fillStyle = "#a92218";
