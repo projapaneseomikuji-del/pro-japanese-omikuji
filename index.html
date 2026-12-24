@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4e5d0">
+  <title>PRO японский — おみくじ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Noto+Serif+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <main class="page">
+    <div class="grain" aria-hidden="true"></div>
+    <header class="brand">
+      <span class="brand-line"></span><span class="torii">⛩</span><span class="brand-line"></span>
+      <div>PRO</div><strong>ЯПОНСКИЙ</strong>
+    </header>
+
+    <section class="hero">
+      <div class="seal">御<br>神<br>籤</div>
+      <h1 lang="ja">おみくじ</h1>
+      <div class="mizuhiki" aria-hidden="true"><span></span><b>水引</b><span></span></div>
+      <p class="subtitle">Японское предсказание<br>на удачу</p>
+      <p class="instruction">Сосредоточьтесь на своём желании<br>и вытяните омикудзи</p>
+    </section>
+
+    <section class="box-scene" aria-label="Коробка с предсказаниями">
+      <div class="snow snow-one"></div><div class="snow snow-two"></div>
+      <div class="fortune-box">
+        <div class="cord"></div><div class="cord-knot">✿</div>
+        <div class="box-label">おみくじ</div>
+      </div>
+    </section>
+
+    <button class="draw-button" id="drawButton" type="button">
+      <span class="button-torii">⛩</span><span>Получить омикудзи</span><span class="arrow">›</span>
+    </button>
+
+    <p class="note" id="note" aria-live="polite">Пусть новый год принесёт добрые перемены</p>
+    <footer class="footer"><span></span><b>結</b><span></span></footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
