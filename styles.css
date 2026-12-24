@@ -142,3 +142,16 @@ body {
 .ritual-help p { margin:10px 0 0; line-height:1.55; }
 .ritual-status { min-height:22px; margin:12px 0 0; color:#79513b; font-size:15px; font-style:italic; }
 @media(max-width:380px) { .ritual-choices { grid-template-columns:1fr; } }
+\n
+.music-toggle {
+  margin: 2px 0 15px;
+  padding: 8px 17px;
+  border: 1px solid #c5a477;
+  border-radius: 999px;
+  background: rgba(255,249,237,.55);
+  color: #79513b;
+  font: 500 15px "Cormorant Garamond", Georgia, serif;
+  letter-spacing: .02em;
+  cursor: pointer;
+}
+.music-toggle:active { background: #f2dfc5; }
