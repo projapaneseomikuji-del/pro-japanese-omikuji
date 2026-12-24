@@ -48,9 +48,44 @@ body {
 .note { min-height:24px; margin:15px 0 9px; text-align:center; font-size:16px; font-style:italic; color:#79513b; }
 .footer { display:flex; align-items:center; justify-content:center; gap:16px; color:var(--gold); width:80%; font-family:"Noto Serif JP",serif; }
 .footer span { height:1px; flex:1; background:var(--gold); }.footer b { font-size:25px; font-weight:400; }
-.page.is-drawing .fortune-box { animation: lift .9s ease-in-out; }
+.fortune-slip {
+  position:absolute;
+  z-index:3;
+  left:50%;
+  bottom:68%;
+  width:62%;
+  min-height:112px;
+  padding:12px 8px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid #c9a777;
+  background:linear-gradient(110deg,#fff9ed,#ead9bd);
+  color:#9d271d;
+  box-shadow:0 8px 18px #3e201b35;
+  font:600 22px "Noto Serif JP",serif;
+  letter-spacing:.12em;
+  opacity:0;
+  transform:translate(-50%,55px) scaleY(.35) rotate(-3deg);
+  transform-origin:bottom center;
+  pointer-events:none;
+}
+.page.is-drawing .fortune-box { animation: lift 1.8s cubic-bezier(.2,.75,.25,1); }
+.page.is-drawing .fortune-slip { animation: slip-emerge 1.8s cubic-bezier(.2,.75,.25,1) both; }
 .page.is-drawing .draw-button { filter:brightness(1.12); }
-@keyframes lift { 0%,100%{transform:perspective(450px) rotateX(-2deg) translateY(0)} 45%{transform:perspective(450px) rotateX(-2deg) translateY(-18px) rotate(-2deg)} 70%{transform:perspective(450px) rotateX(-2deg) translateY(4px) rotate(1deg)} }
+@keyframes lift {
+  0%,100%{transform:perspective(450px) rotateX(-2deg) translateY(0)}
+  25%{transform:perspective(450px) rotateX(-2deg) translateY(-8px)}
+  48%{transform:perspective(450px) rotateX(-2deg) translateY(-17px) rotate(-2deg)}
+  72%{transform:perspective(450px) rotateX(-2deg) translateY(3px) rotate(1deg)}
+}
+@keyframes slip-emerge {
+  0%,12% { opacity:0; transform:translate(-50%,55px) scaleY(.35) rotate(-3deg); }
+  28% { opacity:1; transform:translate(-50%,20px) scaleY(.55) rotate(-2deg); }
+  58% { opacity:1; transform:translate(-50%,-72px) scaleY(.82) rotate(1deg); }
+  78%,92% { opacity:1; transform:translate(-50%,-88px) scaleY(1) rotate(0); }
+  100% { opacity:0; transform:translate(-50%,-105px) scaleY(1) rotate(0); }
+}
 @media (max-height:700px) { .hero{margin-top:20px}.box-scene{min-height:180px}.fortune-box{height:155px}.instruction{margin-top:8px} }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important} }
 
