@@ -86,6 +86,42 @@ app.post("/api/fortune", async (req, res) => {
   }
 });
 
+
+const WEB_APP_URL = process.env.WEB_APP_URL || "https://pro-japanese-omikuji-production.up.railway.app";
+
+app.post("/telegram/webhook", async (req, res) => {
+  const expectedSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
+  if (!expectedSecret || req.get("X-Telegram-Bot-Api-Secret-Token") !== expectedSecret) {
+    return res.sendStatus(401);
+  }
+
+  try {
+    const message = req.body?.message;
+    const text = message?.text || "";
+    if (message?.chat?.id && /^\\/(start|help)(?:\\s|$)/i.test(text)) {
+      const response = await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: message.chat.id,
+          text: "Омикудзи PRO японский — откройте приложение, чтобы получить своё предсказание.",
+          reply_markup: {
+            inline_keyboard: [[{
+              text: "Открыть омикудзи",
+              web_app: { url: WEB_APP_URL }
+            }]]
+          }
+        })
+      });
+      if (!response.ok) throw new Error("Telegram sendMessage failed: " + response.status);
+    }
+    return res.sendStatus(200);
+  } catch (error) {
+    console.error("Telegram webhook error:", error.message);
+    return res.sendStatus(500);
+  }
+});
+
 app.get("/health", (_req, res) => res.json({ ok: true }));
 
 app.use(express.static(root));
