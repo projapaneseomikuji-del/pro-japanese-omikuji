@@ -98,7 +98,7 @@ app.post("/telegram/webhook", async (req, res) => {
   try {
     const message = req.body?.message;
     const text = message?.text || "";
-    if (message?.chat?.id && /^\\/(start|help)(?:\\s|$)/i.test(text)) {
+    if (message?.chat?.id && /^\/(start|help)(?:\s|$)/i.test(text)) {
       const response = await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
