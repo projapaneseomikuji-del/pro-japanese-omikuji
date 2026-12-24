@@ -61,48 +61,33 @@ body {
   background:#4a281b;
   box-shadow:0 1px 2px #f2c58d;
 }
-.fortune-slip {
-  position:absolute;
-  z-index:3;
-  left:50%;
-  bottom:0;
-  width:clamp(42px,25%,58px);
-  height:125px;
-  padding:13px 7px 18px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  border:1px solid #c9ad83;
-  background:
-    linear-gradient(90deg,rgba(160,126,83,.10),transparent 18%,transparent 82%,rgba(160,126,83,.10)),
-    linear-gradient(180deg,#fffaf0 0%,#f5ead6 72%,#ead8bb 100%);
-  color:#9d271d;
-  box-shadow:0 5px 12px #3e201b30,inset 0 0 0 3px rgba(255,255,255,.38);
-  font:600 19px "Noto Serif JP",serif;
-  letter-spacing:.18em;
-  writing-mode:vertical-rl;
-  opacity:0;
-  visibility:hidden;
-  transform:translate(-50%,72px) rotate(-1deg);
-  transform-origin:top center;
-  pointer-events:none;
+
+.page.is-drawing .fortune-box {
+  animation: box-ritual 2.2s ease-in-out both;
 }
-.page.is-drawing .fortune-box { animation: box-ritual 2.6s ease-in-out both; }
-.page.is-drawing .fortune-slip { animation: slip-emerge 2.6s cubic-bezier(.22,.68,.25,1) both; }
+.page.is-drawing .fortune-box::after {
+  animation: slot-glow 2.2s ease-in-out both;
+}
+.page.is-drawing .cord-knot {
+  animation: knot-sway 2.2s ease-in-out both;
+}
 .page.is-drawing .draw-button { filter:brightness(1.08); }
+
 @keyframes box-ritual {
   0%,100% { transform:perspective(450px) rotateX(-2deg) translateY(0); }
-  18% { transform:perspective(450px) rotateX(-2deg) translateY(-3px); }
-  48% { transform:perspective(450px) rotateX(-2deg) translateY(-5px); }
-  76% { transform:perspective(450px) rotateX(-2deg) translateY(-2px); }
+  22% { transform:perspective(450px) rotateX(-2deg) translateY(-3px); }
+  48% { transform:perspective(450px) rotateX(-2deg) translateY(-6px); }
+  72% { transform:perspective(450px) rotateX(-2deg) translateY(-3px); }
 }
-@keyframes slip-emerge {
-  0%,12% { opacity:0; visibility:hidden; transform:translate(-50%,72px) rotate(-1deg); }
-  22% { opacity:1; visibility:visible; transform:translate(-50%,55px) rotate(-1deg); }
-  48% { opacity:1; transform:translate(-50%,12px) rotate(.5deg); }
-  70% { opacity:1; transform:translate(-50%,-45px) rotate(-.4deg); }
-  86% { opacity:1; transform:translate(-50%,-67px) rotate(0); }
-  100% { opacity:0; visibility:hidden; transform:translate(-50%,-76px) rotate(0); }
+@keyframes slot-glow {
+  0%,18%,100% { background:#4a281b; box-shadow:0 1px 2px #f2c58d; }
+  38%,62% { background:#e9bd78; box-shadow:0 0 8px 4px #f4d39a, 0 0 20px 8px #f4d39a66; }
+}
+@keyframes knot-sway {
+  0%,100% { transform:translateX(-50%) rotate(0); }
+  28% { transform:translateX(-50%) rotate(-5deg); }
+  52% { transform:translateX(-50%) rotate(4deg); }
+  76% { transform:translateX(-50%) rotate(-2deg); }
 }
 @media (max-height:700px) { .hero{margin-top:20px}.box-scene{min-height:180px}.fortune-box{height:155px}.instruction{margin-top:8px} }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important} }
