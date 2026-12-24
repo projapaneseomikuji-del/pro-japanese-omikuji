@@ -295,7 +295,6 @@
     page.classList.add("is-drawing");
     note.textContent = "Ваше омикудзи готовится…";
     if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
-    playTempleBell();
 
     window.setTimeout(async () => {
       page.classList.remove("is-drawing");
@@ -308,6 +307,7 @@
             try { localStorage.setItem(storageKey, String(savedIndex)); } catch (_) {}
           }
         }
+        playTempleBell();
         showFortune(savedIndex);
         note.textContent = isTelegram
           ? "Ваше предсказание сохранено"
