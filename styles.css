@@ -129,3 +129,16 @@ body {
 }
 .share-button:active { background: #a92218; color: #fff0d9; }
 .share-button:disabled { opacity: .6; cursor: wait; }
+
+
+.ritual-actions { margin:22px 0 4px; padding:19px 14px 15px; border-top:1px solid #d8c09b; text-align:center; }
+.ritual-prompt { margin:0 0 13px; color:#74513b; font-size:18px; }
+.ritual-choices { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+.ritual-choice { min-height:48px; padding:10px 12px; border:1px solid #a92218; border-radius:999px; background:#a92218; color:#fff0d9; font:600 17px "Cormorant Garamond",Georgia,serif; cursor:pointer; }
+.ritual-choice-secondary { background:transparent; color:#8e2a20; }
+.ritual-choice.is-selected { box-shadow:0 0 0 2px #f4e5d0, 0 0 0 4px #b98a4d; }
+.ritual-help { margin:14px auto 0; max-width:340px; color:#8e6548; font-size:15px; text-align:left; }
+.ritual-help summary { cursor:pointer; text-align:center; color:#9b3328; text-decoration:underline; text-underline-offset:3px; }
+.ritual-help p { margin:10px 0 0; line-height:1.55; }
+.ritual-status { min-height:22px; margin:12px 0 0; color:#79513b; font-size:15px; font-style:italic; }
+@media(max-width:380px) { .ritual-choices { grid-template-columns:1fr; } }
