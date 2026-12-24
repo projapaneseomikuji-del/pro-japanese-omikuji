@@ -269,7 +269,7 @@
         busy = false;
         button.disabled = false;
       }
-    }, 1100);
+    }, 1900);
   });
 
   if (!isTelegram && savedIndex !== null) {
