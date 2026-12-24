@@ -190,7 +190,7 @@
       const keep = document.createElement("button");
       keep.type = "button"; keep.className = "ritual-choice"; keep.textContent = "Оставить себе";
       const tie = document.createElement("button");
-      tie.type = "button"; tie.className = "ritual-choice ritual-choice-secondary"; tie.textContent = "Привязать к дереву";
+      tie.type = "button"; tie.className = "ritual-choice ritual-choice-secondary"; tie.textContent = "Привязать";
       const explanation = document.createElement("details");
       explanation.className = "ritual-help";
       const summary = document.createElement("summary"); summary.textContent = "Зачем привязывать?";
